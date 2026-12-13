@@ -158,6 +158,7 @@ from typing import Any
 
 from metrics import (
     PULL_COMMITS,
+    REPORT_PRIORITY,
     Runner,
     Variables,
     advance,
@@ -165,7 +166,6 @@ from metrics import (
     dig,
     gh_graphql,
     pages,
-    patient,
     pull_commits,
     resource_limited,
     sized,
@@ -205,9 +205,6 @@ def fail(message: str) -> SystemExit:
     return SystemExit(2)
 
 
-REPORT_PRIORITY = {"SHIPMILL_GH_PRIORITY": "report"}  # spec 114: a report's gh goes last on its bucket
-
-
 # github-ship-watch's gh_call.py: the one way shipmill's scripts run gh, a read that failed on
 # a transient error run once more (S-011-11, #2117)
 GH_CALL = Path(__file__).resolve().parent / "gh_call.py"
@@ -238,10 +235,10 @@ def gh_output(
     cmd: list[str],
     fix: str = "",
     run: Callable[[list[str]], Any] = run_command,
-    sleep: Callable[[float], None] = time.sleep,
 ) -> str:
-    """gh's stdout for a command, waiting out GitHub's secondary limit; any failure exits 2"""
-    proc = patient(lambda: run(["gh", *cmd]), sleep)
+    """gh's stdout for a command (the budget waits out GitHub's secondary limit, spec 155); any
+    failure exits 2"""
+    proc = run(["gh", *cmd])
     if proc.returncode != 0:
         raise fail(f"gh {' '.join(cmd[:2])}: {proc.stderr.strip()}{fix}")
     return str(proc.stdout)
@@ -2311,16 +2308,15 @@ def findings_graphql(
     query: str,
     variables: Variables,
     run: Callable[[list[str]], Any] = run_command,
-    sleep: Callable[[float], None] = time.sleep,
 ) -> dict[str, Any]:
-    """One `gh api graphql` call, waiting out GitHub's secondary limit; a response GitHub
+    """One `gh api graphql` call (the budget waits out GitHub's secondary limit, spec 155); a response GitHub
     rejected for its resource limits is handed back for a smaller page, any other failure exits
     2 naming the fix"""
     cmd = ["gh", "api", "graphql", "-f", f"query={query}"]
     for key, value in variables.items():
         # -F sends an int as a number; -f keeps a string a string (a cursor, a numeric repo name)
         cmd += ["-F" if isinstance(value, int) else "-f", f"{key}={value}"]
-    proc = patient(lambda: run(cmd), sleep)
+    proc = run(cmd)
     if proc.returncode != 0:
         try:
             rejected = json.loads(proc.stdout)
