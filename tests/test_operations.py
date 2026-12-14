@@ -147,6 +147,7 @@ TRIGGERS: dict[Code, Callable[[], None]] = {
 # the codes proved elsewhere, by the test that names them
 CODED = "tests/test_coded_gh_refusals.py::"  # spec 154
 S150 = "tests/test_s150_ask_decide.py::"
+PR_OPEN = "tests/test_pr_open.py::"
 ELSEWHERE = {
     Code.RELAY_BY_OPERATION: "tests/test_app_gh_relay_question.py::test_s143_8_a_relay_by_hand_exits_2_before_any_read",
     Code.FAILED: "tests/test_operations.py::test_s143_5_a_failed_read_is_refused_as_failed",
@@ -200,6 +201,11 @@ ELSEWHERE = {
     Code.NOT_NOTIFY: S150 + "test_s150_8_a_zone_not_at_notify_refuses_naming_its_level",
     Code.FILES_UNREADABLE: S150 + "test_s150_10_each_rule_refuses_before_any_write",
     Code.RECORD_MARKER: S150 + "test_s150_11_mention_marker_too_long_and_leak_refuse_before_any_write",
+    # spec 156: pr open, each triggered in tests/test_pr_open.py
+    Code.PLAN_INCOMPLETE: PR_OPEN + "test_s156_2_missing_files_refuses_plan_incomplete_naming_the_flag",
+    Code.SERVES_UNLISTED: PR_OPEN + "test_s156_2_an_unlisted_goal_refuses_with_plan_problems_line",
+    Code.DIRECTION_UNREADABLE: PR_OPEN + "test_s156_4_an_unreadable_direction_refuses_naming_product_check",
+    Code.ORIGIN_SESSION: PR_OPEN + "test_s156_5_session_given_in_a_gate_session_refuses",
 }
 
 
