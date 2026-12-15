@@ -1607,3 +1607,11 @@ entry that supersedes it, never by editing an old one.
 - Why: a blocked issue read `postponed` in `queue` while its blocker waited on the maintainer (#2649), and the walk's record couldn't say what waits on the maintainer behind what (#2667)
 - Applies to: `src/shipmill/model.py`, `src/shipmill/walk.py`, `src/shipmill/gate.py`, `src/shipmill/queue.py`, `src/shipmill/item_status.py`, `shipmill queue`, `shipmill status --item`, `shipmill gate --dry-run --walk`, `tick.json`
 - Enforced by: tests of spec 149 (test_s149_*)
+
+## D-192: A gate session's prompt starts the skill that owns its rows
+
+- Decided: 2026-12-15, in shipmill/shipmill#2877
+- Rule: When every row the gate hands a session is owned by another skill than the one the [agents] prompt starts (a github-ship-watch row under a github-issue-triage prompt), the gate heads the session's prompt with the rows' own fix: command in place of the [agents] prompt, keeping its autonomy, headless, and role lines; a launch hands one owner's rows at a time, and a row the [agents] prompt's skill owns keeps the repo's prompt as its head
+- Why: Triage refuses a ship-watch row by its own rule, so under a triage prompt a maintainer's answer to the direction question or a config upgrade was never taken up while status said an agent had it; heading the prompt with the owner's command starts the right skill without changing either skill's rule
+- Applies to: src/shipmill/gate.py, [agents] prompt, the gate's session prompt
+- Enforced by: review
